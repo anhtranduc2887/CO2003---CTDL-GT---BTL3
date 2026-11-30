@@ -1,6 +1,8 @@
 #ifndef DSA_WEIGHTED_GRAPH_H
 #define DSA_WEIGHTED_GRAPH_H
 #include "support/IGraph.h"
+#include <queue>
+#include <algorithm>
 using namespace std;
 
 class WeightedGraph : public IGraph {
