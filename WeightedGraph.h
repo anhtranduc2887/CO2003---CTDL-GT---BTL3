@@ -9,6 +9,7 @@ class WeightedGraph : public IGraph {
 private:
     // TODO Q2-Q4: adjacency list and any private helpers.
     vector<vector<Edge>> adj;
+    void helper(int source, vector<long long>& dis, vector<int>& parent) const;
 public:
     WeightedGraph();
     int addVertex() override;

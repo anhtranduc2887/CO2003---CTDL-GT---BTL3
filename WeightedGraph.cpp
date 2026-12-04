@@ -1,4 +1,5 @@
 #include "WeightedGraph.h"
+#define UNREACHABLE 1e10
 
 WeightedGraph::WeightedGraph() {}
 int WeightedGraph::addVertex() {
@@ -31,7 +32,7 @@ std::vector<Edge> WeightedGraph::neighbors(int from) const {
 
 PathResult WeightedGraph::bfs(int source, int target) const {
     // TODO Q3
-    int n = adj.size();
+    int n = (int)adj.size();
     if(source < 0 || source >= n || target < 0 || target >= n) return PathResult();
     if(source == target){
         PathResult res;
@@ -77,11 +78,67 @@ PathResult WeightedGraph::bfs(int source, int target) const {
     return res;
 }
 
-PathResult WeightedGraph::dijkstra(int source, int target) const {
-    (void)source; (void)target;
-    return PathResult(); // TODO Q4
+void WeightedGraph::helper(int source, vector<long long>& dis, vector<int>& parent) const {
+    int n = (int)adj.size();
+    priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<pair<long long, int>>> q;
+    dis.assign(n, UNREACHABLE);
+    parent.assign(n, -1);
+    dis[source] = 0;
+    q.push({0, source});
+    while(!q.empty()){
+        pair<long long, int> top = q.top();
+        q.pop();
+        long long d = top.first;
+        int u = top.second;
+        if(d > dis[u]) continue;
+        for(int i = 0; i < (int)adj[u].size(); ++i){
+            long long newDis = d + adj[u][i].minutes;
+            if(newDis < dis[adj[u][i].to]){
+                dis[adj[u][i].to] = newDis;
+                parent[adj[u][i].to] = u;
+                q.push({newDis, adj[u][i].to});
+            }
+        }
+    }
 }
+
+PathResult WeightedGraph::dijkstra(int source, int target) const {
+    // TODO Q4
+    int n = (int)adj.size();
+    if(source < 0 || source >= n || target < 0 || target >= n) return PathResult();
+    if(source == target){
+        PathResult res;
+        res.vertices.push_back(source);
+        res.totalMinutes = 0;
+        return res;
+    }
+    vector<long long> dis(n, -1);
+    vector<int> parent(n, -1);
+    helper(source, dis, parent);
+    if(dis[target] == UNREACHABLE) return PathResult();
+    int cur = target;
+    vector<int> vertex;
+    while(cur != source){
+        vertex.push_back(cur);
+        cur = parent[cur];
+    }
+    vertex.push_back(source);
+    reverse(vertex.begin(), vertex.end());
+    PathResult res;
+    res.vertices = vertex;
+    res.totalMinutes = dis[target];
+    return res;
+}
+
 std::vector<long long> WeightedGraph::shortestTimesFrom(int source) const {
-    (void)source;
-    return {}; // TODO Q4
+    // TODO Q4
+    int n = (int)adj.size();
+    if(source < 0 || source >= n) return vector<long long>(n, -1);
+    vector<long long> dis(n, -1);
+    vector<int> parent(n, -1);
+    helper(source, dis, parent);
+    for(int i = 0; i < n; ++i){
+        if(dis[i] == UNREACHABLE) dis[i] = -1;
+    }
+    return dis;
 }
