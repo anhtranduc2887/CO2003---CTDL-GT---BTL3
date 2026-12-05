@@ -33,6 +33,11 @@ class BKMove {
 private:
     // TODO Q5-Q6: store stops, the required hash table and graph.
     // Students decide their private attributes and helper methods.
+    LinearProbingHashTable stopIdtoIndex;
+    WeightedGraph graph;
+    vector<string> indextoStopId;
+
+    RouteResult findRoute(PathResult path) const;
 public:
     explicit BKMove(std::size_t maxStops = 101);
     bool addStop(const std::string& stopId);
