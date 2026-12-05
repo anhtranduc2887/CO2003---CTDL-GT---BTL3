@@ -3,6 +3,7 @@
 #include "support/IGraph.h"
 #include <queue>
 #include <algorithm>
+#include <climits>
 using namespace std;
 
 class WeightedGraph : public IGraph {

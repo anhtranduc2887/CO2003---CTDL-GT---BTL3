@@ -1,5 +1,5 @@
 #include "WeightedGraph.h"
-#define UNREACHABLE 1e10
+const long long UNREACHABLE = LLONG_MAX;
 
 WeightedGraph::WeightedGraph() {}
 int WeightedGraph::addVertex() {

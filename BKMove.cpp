@@ -90,6 +90,7 @@ bool BKMove::helper(int source, int target, int maxTransfers,
     parent.clear();
     dist[start] = 0;
     pq.push({0, start});
+    map<pair<int, int>, int> removeDominator;
     while(!pq.empty()){
         pair<long long, tuple<int, int, int>> cur = pq.top();
         pq.pop();
@@ -99,6 +100,14 @@ bool BKMove::helper(int source, int target, int maxTransfers,
         int r = get<1>(state);
         int t = get<2>(state);
         if(d > dist[state]) continue;
+        pair<int, int> key = {u, r};
+        if(removeDominator.find(key) == removeDominator.end()){
+            removeDominator[key] = t;
+        }
+        else{
+            if(removeDominator[key] <= t) continue;
+            else removeDominator[key] = t;
+        }
         if(u == target){
             endState = state;
             return true;
@@ -137,6 +146,8 @@ JourneyResult BKMove::findBestJourney(const std::string& fromId,
         res.totalMinutes = 0;
         return res;
     }
+    int n = (int)indextoStopId.size();
+    maxTransfers = std::min(maxTransfers, n);
     map<tuple<int , int , int>, long long> dist;
     map<tuple<int , int , int>, tuple<int , int , int>> parent;
     tuple<int, int, int> endState;
