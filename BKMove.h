@@ -5,6 +5,9 @@
 #include <vector>
 #include "LinearProbingHashTable.h"
 #include "WeightedGraph.h"
+#include <map>
+#include <queue>
+#include <tuple>
 
 struct RouteResult {
     std::vector<std::string> stopIds;
@@ -38,6 +41,9 @@ private:
     vector<string> indextoStopId;
 
     RouteResult findRoute(PathResult path) const;
+    bool helper(int source, int target, int maxTransfers, 
+    map<tuple<int, int, int>, long long>& dist, map<tuple<int, int, int>, tuple<int, int, int>>& parent,
+    tuple<int, int, int>& endState) const;
 public:
     explicit BKMove(std::size_t maxStops = 101);
     bool addStop(const std::string& stopId);

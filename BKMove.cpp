@@ -81,9 +81,81 @@ std::vector<ReachableStop> BKMove::findReachableStops(
     return res;
 }
 
+bool BKMove::helper(int source, int target, int maxTransfers, 
+    map<tuple<int, int, int>, long long>& dist, map<tuple<int, int, int>, tuple<int, int, int>>& parent,
+    tuple<int, int, int>& endState) const {
+    priority_queue<pair<long long, tuple<int, int, int>>, vector<pair<long long, tuple<int, int, int>>>, greater<pair<long long, tuple<int, int, int>>>> pq;
+    tuple<int, int, int> start = make_tuple(source, -1, 0);
+    dist.clear();
+    parent.clear();
+    dist[start] = 0;
+    pq.push({0, start});
+    while(!pq.empty()){
+        pair<long long, tuple<int, int, int>> cur = pq.top();
+        pq.pop();
+        long long d = cur.first;
+        tuple<int, int, int> state = cur.second;
+        int u = get<0>(state);
+        int r = get<1>(state);
+        int t = get<2>(state);
+        if(d > dist[state]) continue;
+        if(u == target){
+            endState = state;
+            return true;
+        }
+        vector<Edge> neighbors = graph.neighbors(u);
+        for(int i = 0; i < (int)neighbors.size(); ++i){
+            Edge e = neighbors[i];
+            int nt;
+            if(r == -1 || e.routeId == r) nt = t;
+            else nt = t + 1;
+            if(nt > maxTransfers)continue;
+            tuple<int, int, int> newState = make_tuple(e.to, e.routeId, nt);
+            long long newDist = d + e.minutes;
+            if(dist.find(newState) == dist.end() || newDist < dist.find(newState)->second){
+                dist[newState] = newDist;
+                parent[newState] = state;
+                pq.push({newDist, newState});
+            }
+        }
+    }
+    return false;
+}
+
 JourneyResult BKMove::findBestJourney(const std::string& fromId,
                                       const std::string& toId,
                                       int maxTransfers) const {
-    (void)fromId; (void)toId; (void)maxTransfers;
-    return JourneyResult(); // TODO Q6
+    // TODO Q6
+    JourneyResult res;
+    if(maxTransfers < 0) return res;
+    int u, v;
+    bool check1 = stopIdtoIndex.find(fromId, u);
+    bool check2 = stopIdtoIndex.find(toId, v);
+    if(!(check1 && check2)) return res;
+    if(u == v){
+        res.stopIds.push_back(fromId);
+        res.totalMinutes = 0;
+        return res;
+    }
+    map<tuple<int , int , int>, long long> dist;
+    map<tuple<int , int , int>, tuple<int , int , int>> parent;
+    tuple<int, int, int> endState;
+    if(!helper(u, v, maxTransfers, dist, parent, endState)) return res;
+    vector<int> vertex;
+    vector<int> route;
+    tuple<int, int, int> cur = endState;
+    while(get<1>(cur) != -1){
+        vertex.push_back(get<0>(cur));
+        route.push_back(get<1>(cur));
+        cur = parent[cur];
+    }
+    vertex.push_back(get<0>(cur));
+    reverse(vertex.begin(), vertex.end());
+    reverse(route.begin(), route.end());
+    for(int i = 0; i < (int)vertex.size(); ++i){
+        res.stopIds.push_back(indextoStopId[vertex[i]]);
+    }
+    res.routeIds = route;
+    res.totalMinutes = dist[endState];
+    return res;
 }
